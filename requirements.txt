@@ -5,3 +5,4 @@ httpx==0.29.0
 prometheus-client==0.27.0
 cryptography==51.0.1
 defusedxml==0.7.1
+urllib3==1.26.4
