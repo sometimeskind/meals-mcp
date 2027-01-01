@@ -29,16 +29,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14"
+      # The dev target is the shipped image plus the test tools, so the tests run on the image's
+      # interpreter and the Dockerfile's FROM line is the only place that names a Python version
+      # (sometimeskind/homelab#4646).
+      - name: Build the test image
+        run: docker build --target dev -t meals-mcp:dev .
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt -r requirements-dev.txt -e .
-
+      # Host network: the postgres service is published on the runner's localhost.
       - name: Run tests
-        run: pytest tests/
+        run: docker run --rm --network host -e TEST_DATABASE_URL meals-mcp:dev pytest tests/
 
   build-and-check:
     name: Build, Health Check & Push
